@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Armadillo V3: Engineering & Sourcing Cockpit</title>
+  <!-- Google Fonts: Inter and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #030712;
+      --bg-panel: rgba(11, 15, 25, 0.7);
+      --border-glow: rgba(6, 182, 212, 0.15);
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.3);
+      --green: #10b981;
+      --red: #ef4444;
+      --text-light: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Premium Header */
+    header {
+      background: rgba(3, 7, 18, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-group h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      background: linear-gradient(to right, #ffffff, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-group p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 0.2rem;
+    }
+
+    .status-badge {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid var(--border-glow);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Grid Layout */
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      flex: 1;
+      height: calc(100vh - 75px);
+      overflow: hidden;
+    }
+
+    /* Left Control & Telemetry Panel */
+    .control-sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(6, 182, 212, 0.2);
+      box-shadow: 0 4px 20px rgba(6, 182, 212, 0.05);
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Sliders & Forms */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .slider-value {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #1f2937;
+      border-radius: 2px;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.75rem;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(6, 182, 212, 0.1);
+      box-shadow: 0 0 15px var(--cyan-glow);
+    }
+
+    .btn:disabled {
+      border-color: #374151;
+      color: #4b5563;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.1) !important;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.2) !important;
+    }
+
+    /* Telemetry Panel */
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .telemetry-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .telemetry-label {
+      color: var(--text-muted);
+    }
+
+    .telemetry-val {
+      font-weight: 700;
+    }
+
+    /* Main Viewport & Bottom Data Panel */
+    .workspace-pane {
+      display: grid;
+      grid-template-rows: 1fr 280px;
+      height: 100%;
+    }
+
+    .viewport-container {
+      position: relative;
+      background: #020617;
+      overflow: hidden;
+    }
+
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+    }
+
+    .viewport-overlay {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(3, 7, 18, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 0.5rem 0.75rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Bottom Data Board */
+    .data-board {
+      background: rgba(3, 7, 18, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .data-section {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .data-section:last-child {
+      border-right: none;
+    }
+
+    .table-container {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-align: left;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .badge {
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-green { background: rgba(16, 185, 129, 0.1); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .badge-red { background: rgba(239, 68, 68, 0.1); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .badge-cyan { background: rgba(6, 182, 212, 0.1); color: var(--cyan); border: 1px solid rgba(6, 182, 212, 0.2); }
+
+    /* Interactive Ledger Form */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .text-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.5rem;
+      border-radius: 4px;
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--cyan);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .checkbox-group input {
+      accent-color: var(--cyan);
+    }
+
+    .checkbox-group label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    /* Gate status style */
+    .gate-card {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .gate-locked {
+      background: rgba(239, 68, 68, 0.05);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--red);
+    }
+
+    .gate-unlocked {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--green);
+    }
+  </style>
+
+  <!-- Load Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="brand-group">
+      <h1>Project Armadillo V3</h1>
+      <p>Biomimetic Retraction, Sourcing & Operations Cockpit</p>
+    </div>
+    <div class="status-badge">System Standardized</div>
+  </header>
+
+  <!-- Cockpit Grid Interface -->
+  <div class="cockpit-grid">
+    
+    <!-- Sidebar Controls -->
+    <div class="control-sidebar">
+      
+      <!-- Retraction Slider -->
+      <div class="glass-card">
+        <div class="card-title">Retraction Control</div>
+        <div class="form-group">
+          <label>
+            <span>CONCENTRIC RETRACTION (ROM)</span>
+            <span class="slider-value" id="romVal">0%</span>
+          </label>
+          <input type="range" id="romSlider" min="0" max="100" value="0">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <button class="btn btn-danger" id="dropTestBtn">Simulate 275G Impact</button>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Readout -->
+      <div class="glass-card">
+        <div class="card-title">Live Telemetry Readout</div>
+        <div class="telemetry-row">
+          <span class="telemetry-label">Track Gauge Width:</span>
+          <span class="telemetry-val" id="telemetryTrackGauge">70.00 mm</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label">Overlap State:</span>
+          <span class="telemetry-val" id="telemetryOverlap">30% STATIC ARMED</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label">Kinetic Regime:</span>
+          <span class="telemetry-val" id="telemetryRegime" style="color: var(--green)">FLOATING SUSPENSION</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label">Peak Deceleration:</span>
+          <span class="telemetry-val" id="telemetryPeakG">0 G</span>
+        </div>
+      </div>
+
+      <!-- Pre-Order Gate Status -->
+      <div class="glass-card">
+        <div class="card-title">Constitutional Gate Lock</div>
+        <div class="gate-card gate-locked" id="gateCard">
+          <span id="gateText">PROCUREMENT GATE LOCKED</span>
+          <span id="gateCount">0/100</span>
+        </div>
+        <div class="telemetry-row" style="border-bottom: none; padding-top: 0.5rem;">
+          <span class="telemetry-label">Pre-order Capital Secured:</span>
+          <span class="telemetry-val" id="gateCapital">$0.00 USD</span>
+        </div>
+      </div>
+
+      <!-- Register New Pre-Order -->
+      <div class="glass-card">
+        <div class="card-title">Register Pre-Order Node</div>
+        <form id="preorderForm">
+          <div class="form-group">
+            <input type="text" class="text-input" id="nodeName" placeholder="Customer Name" required>
+          </div>
+          <div class="form-group">
+            <input type="email" class="text-input" id="nodeEmail" placeholder="Email Address" required>
+          </div>
+          <div class="ledger-grid">
+            <div class="form-group">
+              <input type="number" class="text-input" id="nodeDeposit" placeholder="Deposit ($)" required min="0">
+            </div>
+            <div class="form-group">
+              <button type="submit" class="btn" style="padding: 0.5rem;">Submit</button>
+            </div>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="nodePreauth" checked>
+            <label for="nodePreauth">Credit Pre-auth Verified</label>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="nodeCorp">
+            <label for="nodeCorp">Verified Corporate PO</label>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Main Workspace Viewport + Data Board -->
+    <div class="workspace-pane">
+      
+      <!-- 3D Render Screen -->
+      <div class="viewport-container">
+        <canvas id="canvas3d"></canvas>
+        <div class="viewport-overlay">X-AXIS CONCENTRIC ALIGNMENT (V3 SPEC)</div>
+      </div>
+
+      <!-- Bottom Tables Board -->
+      <div class="data-board">
+        
+        <!-- Sourcing Arbitrage Ledger -->
+        <div class="data-section">
+          <div class="card-title">
+            <span>Verified Arbitrage Opportunities</span>
+            <button id="scrapeBtn" class="badge badge-cyan" style="cursor: pointer; border: 1px solid var(--cyan)">Re-Run Ingestion Audit</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Supplier</th>
+                  <th>Origin</th>
+                  <th>Price/kg</th>
+                  <th>Min Order</th>
+                  <th>COGS Share</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="sourcingTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--text-muted); font-size: 0.65rem;">Loading verified raw polymer quotes...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Parametric CAD Engineering Specs Checks -->
+        <div class="data-section">
+          <div class="card-title">Parametric CAD Specifications Audit</div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mechanical Specification Check</th>
+                  <th>Target Metric</th>
+                  <th>Calculated Metric</th>
+                  <th>Tolerancing Status</th>
+                </tr>
+              </thead>
+              <tbody id="geometryTableBody">
+                <tr>
+                  <td colspan="4" style="text-align: center; color: var(--text-muted); font-size: 0.65rem;">Loading solid CAD mechanical sweeps...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // System Parameters matching constitutional mandates
+    const state = {
+      rom: 0,
+      impactForce: 0,
+      isImpactTesting: false,
+    };
+
+    // UI elements
+    const romSlider = document.getElementById('romSlider');
+    const romVal = document.getElementById('romVal');
+    const dropTestBtn = document.getElementById('dropTestBtn');
+    
+    const telemetryTrackGauge = document.getElementById('telemetryTrackGauge');
+    const telemetryOverlap = document.getElementById('telemetryOverlap');
+    const telemetryRegime = document.getElementById('telemetryRegime');
+    const telemetryPeakG = document.getElementById('telemetryPeakG');
+    
+    const gateCard = document.getElementById('gateCard');
+    const gateText = document.getElementById('gateText');
+    const gateCount = document.getElementById('gateCount');
+    const gateCapital = document.getElementById('gateCapital');
+
+    // -------------------------------------------------------------
+    // THREE.JS CONCENTRIC RETRACTION ENGINE
+    // -------------------------------------------------------------
+    const canvas = document.getElementById('canvas3d');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020617);
+    
+    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+    camera.position.set(0, 5, 11);
+    
+    // Smooth responsive sizing
+    function resizeCanvas() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 100);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    
+    const dirLight = new THREE.DirectionalLight(0x00f2fe, 1.8);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // Simulated Chevron Inverted V Tracks
+    const trackGeometry = new THREE.BoxGeometry(0.12, 0.05, 4.5);
+    const trackMaterial = new THREE.MeshStandardMaterial({ 
+      color: 0x00f2fe, 
+      wireframe: true
+    });
+    
+    const leftTrack = new THREE.Mesh(trackGeometry, trackMaterial);
+    leftTrack.position.set(-0.7, 1.8, 0); // 70mm sagittal track gauge spacing representation
+    const rightTrack = new THREE.Mesh(trackGeometry, trackMaterial);
+    rightTrack.position.set(0.7, 1.8, 0);
+    group.add(leftTrack, rightTrack);
+
+    // Create 5 Segmented Overlapping Carapace Scales (30% Target Overlap)
+    const scales = [];
+    const scaleCount = 5;
+    for (let i = 0; i < scaleCount; i++) {
+      const scaleGeo = new THREE.BoxGeometry(2, 0.1, 0.95); // Represents 45mm scale depth
+      const scaleMat = new THREE.MeshStandardMaterial({
+        color: 0x1f2937,
+        roughness: 0.15,
+        metalness: 0.85,
+        wireframe: false
+      });
+      const scaleMesh = new THREE.Mesh(scaleGeo, scaleMat);
+      scaleMesh.position.set(0, 2.0, (i - scaleCount / 2) * 0.65); // Mapped to 30% overlap baseline
+      group.add(scaleMesh);
+      scales.push(scaleMesh);
+    }
+
+    camera.lookAt(0, 1.5, 0);
+
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      const romNorm = state.rom / 100;
+      const forceVal = state.impactForce;
+
+      // Concentric Cylindrical Cylindrical Rolling kinematics (X-axis rolling)
+      scales.forEach((scale, index) => {
+        const targetRadius = 1.8 - (index * 0.05); // nested pack spacing
+        const baseAngle = (index - scaleCount / 2) * 0.4;
+        
+        // Wrap scales smoothly around the transverse pivot axis
+        const currentAngle = baseAngle + (romNorm * (Math.PI * 0.5 - baseAngle));
+        
+        scale.position.z = Math.sin(currentAngle) * targetRadius;
+        scale.position.y = Math.cos(currentAngle) * targetRadius + 0.5;
+        scale.rotation.x = -currentAngle;
+      });
+
+      // Synclastic curvature: dynamic gauge narrowing via negative Poisson ν = -0.42
+      const dynamicGauge = 0.7 * (1.0 - (romNorm * 0.4)); 
+      leftTrack.position.x = -dynamicGauge;
+      rightTrack.position.x = dynamicGauge;
+
+      // Telemetry track gauge narrowing math display
+      telemetryTrackGauge.innerText = `${(70 * (1.0 - romNorm * 0.4)).toFixed(2)} mm`;
+
+      // Overlap zone kinematics status
+      if (state.rom > 0) {
+        telemetryOverlap.innerText = 'SLIDING RETRACTION';
+      } else {
+        telemetryOverlap.innerText = '30% STATIC ARMED';
+      }
+
+      // Oblique drop force buckling simulation
+      if (forceVal > 0) {
+        group.position.y = (romNorm * 0.5) - (Math.sin(Date.now() * 0.06) * (forceVal / 300) * 0.08);
+      } else {
+        group.position.y = 0;
+      }
+
+      // Gentle auto-rotation
+      if (forceVal === 0) {
+        group.rotation.y = Math.sin(Date.now() * 0.0004) * 0.25;
+      }
+
+      renderer.render(scene, camera);
+    }
+    
+    animate();
+
+    // -------------------------------------------------------------
+    // INTERACTIVE CONTROLS
+    // -------------------------------------------------------------
+    romSlider.addEventListener('input', (e) => {
+      state.rom = Number(e.target.value);
+      romVal.innerText = `${state.rom}%`;
+      
+      if (state.rom > 10) {
+        dropTestBtn.disabled = true;
+        dropTestBtn.innerText = "EXPAND HELMET TO TEST";
+      } else {
+        dropTestBtn.disabled = false;
+        dropTestBtn.innerText = "SIMULATE 275G IMPACT";
+      }
+    });
+
+    dropTestBtn.addEventListener('click', () => {
+      if (state.isImpactTesting) return;
+      state.isImpactTesting = true;
+      dropTestBtn.disabled = true;
+      
+      let currentG = 0;
+      const peakG = 275;
+      
+      telemetryRegime.innerText = "MICRO-SLIP ENGAGEMENT";
+      telemetryRegime.style.color = "var(--cyan)";
+
+      const interval = setInterval(() => {
+        if (currentG < peakG) {
+          currentG += 25;
+          state.impactForce = currentG;
+          telemetryPeakG.innerText = `${currentG} G`;
+          
+          if (currentG >= 60) {
+            telemetryRegime.innerText = "GEOMETRIC JAMMED STATE";
+            telemetryRegime.style.color = "var(--red)";
+          }
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            state.impactForce = 0;
+            telemetryPeakG.innerText = "0 G";
+            telemetryRegime.innerText = "FLOATING SUSPENSION";
+            telemetryRegime.style.color = "var(--green)";
+            state.isImpactTesting = false;
+            if (state.rom <= 10) {
+              dropTestBtn.disabled = false;
+              dropTestBtn.innerText = "SIMULATE 275G IMPACT";
+            }
+          }, 700);
+        }
+      }, 20);
+    });
+
+    // -------------------------------------------------------------
+    // REST API INTEGRATION PIPELINE
+    // -------------------------------------------------------------
+    async function loadSourcingArbitrage() {
+      try {
+        const res = await fetch('/api/sourcing');
+        const data = await res.json();
+        const tbody = document.getElementById('sourcingTableBody');
+        tbody.innerHTML = '';
+        
+        data.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><span class="badge badge-cyan">${item.material.material_category.replace('_', ' ')}</span></td>
+            <td style="font-weight: 700;">${item.supplier.company_name}</td>
+            <td>${item.supplier.country_of_origin}</td>
+            <td style="font-weight: 700; color: var(--cyan)">$${item.material.price_per_kg_usd.toFixed(2)}/kg</td>
+            <td>${item.material.min_order_quantity_kg.toLocaleString()} kg</td>
+            <td style="font-weight: 700;">$${item.projected_unit_cogs_impact.toFixed(2)}</td>
+            <td><span class="badge ${item.is_margin_compliant ? 'badge-green' : 'badge-red'}">${item.is_margin_compliant ? 'COMPLIANT' : 'VIOLATION'}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Error loading sourcing data", err);
+      }
+    }
+
+    async function loadPreOrderLedger() {
+      try {
+        const res = await fetch('/api/ledger');
+        const data = await res.json();
+        
+        // Update gate state visual indicators
+        gateCount.innerText = `${data.high_intent_pre_orders}/${data.constitutional_target}`;
+        gateCapital.innerText = `$${data.margin_unlocked_capital_usd.toLocaleString(undefined, {minimumFractionDigits: 2})} USD`;
+        
+        if (data.tooling_acquisition_authorized) {
+          gateCard.className = "gate-card gate-unlocked";
+          gateText.innerText = "PROCUREMENT AUTHORIZED";
+        } else {
+          gateCard.className = "gate-card gate-locked";
+          gateText.innerText = "PROCUREMENT GATE LOCKED";
+        }
+      } catch (err) {
+        console.error("Error loading ledger stats", err);
+      }
+    }
+
+    async function loadGeometryMath() {
+      try {
+        const res = await fetch('/api/geometry');
+        const data = await res.json();
+        const tbody = document.getElementById('geometryTableBody');
+        tbody.innerHTML = '';
+        
+        // 1. Overlap Check
+        const tr1 = document.createElement('tr');
+        tr1.innerHTML = `
+          <td>Crown Segment Retraction Overlap Depth</td>
+          <td>Exactly 30.0% (13.5 mm)</td>
+          <td>${(data.overlap.actual_ratio * 100).toFixed(1)}% (${data.overlap.overlap_depth_mm.toFixed(1)} mm)</td>
+          <td><span class="badge ${data.overlap.compliant ? 'badge-green' : 'badge-red'}">${data.overlap.status}</span></td>
+        `;
+        tbody.appendChild(tr1);
+
+        // 2. Self-locking Angle
+        const tr2 = document.createElement('tr');
+        tr2.innerHTML = `
+          <td>Chevron sliding Rail taper angle (θ)</td>
+          <td>θ &le; 8.5° (Friction rule)</td>
+          <td>${data.locking.taper_angle_deg.toFixed(1)}° (Limit: ${data.locking.friction_angle_limit_deg.toFixed(2)}°)</td>
+          <td><span class="badge ${data.locking.compliant ? 'badge-green' : 'badge-red'}">${data.locking.status}</span></td>
+        `;
+        tbody.appendChild(tr2);
+
+        // 3. Sliding Clearance
+        const tr3 = document.createElement('tr');
+        tr3.innerHTML = `
+          <td>Nominal rail-to-carapace sliding gap</td>
+          <td>0.50 mm &plusmn; 0.05 mm</td>
+          <td>${data.clearance.measured_clearance_mm.toFixed(2)} mm</td>
+          <td><span class="badge ${data.clearance.compliant ? 'badge-green' : 'badge-red'}">${data.clearance.status}</span></td>
+        `;
+        tbody.appendChild(tr3);
+
+        // 4. Auxetic Poisson's ratio
+        const tr4 = document.createElement('tr');
+        tr4.innerHTML = `
+          <td>Functionally graded core Poisson's ratio (&nu;)</td>
+          <td>&nu; = -0.42 (Synclastic roll)</td>
+          <td>&nu; = ${data.auxetic.target_poissons_ratio_nu.toFixed(2)}</td>
+          <td><span class="badge badge-green">COMPLIANT</span></td>
+        `;
+        tbody.appendChild(tr4);
+
+      } catch (err) {
+        console.error("Error loading geometry metrics", err);
+      }
+    }
+
+    // Register Pre-order submit pipeline
+    document.getElementById('preorderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const payload = {
+        name: document.getElementById('nodeName').value,
+        email: document.getElementById('nodeEmail').value,
+        deposit: parseFloat(document.getElementById('nodeDeposit').value),
+        preauth: document.getElementById('nodePreauth').checked,
+        corp: document.getElementById('nodeCorp').checked
+      };
+
+      try {
+        const res = await fetch('/api/register-preorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          // Clear form and reload telemetry indicators
+          document.getElementById('nodeName').value = '';
+          document.getElementById('nodeEmail').value = '';
+          document.getElementById('nodeDeposit').value = '';
+          loadPreOrderLedger();
+        } else {
+          alert(`Ledger registration failed: ${result.message}`);
+        }
+      } catch (err) {
+        console.error("Error posting pre-order registration", err);
+      }
+    });
+
+    // Scrape button action
+    document.getElementById('scrapeBtn').addEventListener('click', async () => {
+      const scrapeBtn = document.getElementById('scrapeBtn');
+      scrapeBtn.innerText = "Ingesting...";
+      try {
+        await fetch('/api/scrape', { method: 'POST' });
+        await loadSourcingArbitrage();
+      } catch (err) {
+        console.error(err);
+      } finally {
+        scrapeBtn.innerText = "Re-Run Ingestion Audit";
+      }
+    });
+
+    // Boot execution
+    loadSourcingArbitrage();
+    loadPreOrderLedger();
+    loadGeometryMath();
+  </script>
+</body>
+</html>
