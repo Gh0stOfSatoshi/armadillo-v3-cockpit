@@ -1,0 +1,4 @@
+*.db
+*audit_report.json
+arbitrage_opportunities.json
+__pycache__/
